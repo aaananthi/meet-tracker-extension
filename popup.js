@@ -2,9 +2,11 @@ class AttendancePopup {
     constructor() {
         this.attendanceData = [];
         this.isTracking = false;
+        this.participantToggles = {}; // Store toggle states for each participant
 
         this.initializeElements();
         this.bindEvents();
+        this.loadParticipantToggles();
         this.loadAttendanceData();
     }
 
@@ -13,6 +15,7 @@ class AttendancePopup {
         this.statusText = document.getElementById('statusText');
         this.refreshBtn = document.getElementById('refreshBtn');
         this.clearBtn = document.getElementById('clearBtn');
+        this.resetBtn = document.getElementById('resetBtn');
         this.attendanceList = document.getElementById('attendanceList');
         this.totalCount = document.getElementById('totalCount');
     }
@@ -24,6 +27,19 @@ class AttendancePopup {
 
         this.clearBtn.addEventListener('click', () => {
             this.clearAttendance();
+        });
+
+        this.resetBtn.addEventListener('click', () => {
+            this.resetAllToggles();
+        });
+
+        // Handle participant toggle clicks using event delegation
+        this.attendanceList.addEventListener('click', (e) => {
+            if (e.target.closest('.participant-toggle')) {
+                const toggleButton = e.target.closest('.participant-toggle');
+                const participantId = toggleButton.dataset.participantId;
+                this.toggleParticipant(participantId, toggleButton);
+            }
         });
 
         // Auto-refresh every 5 seconds
@@ -88,15 +104,27 @@ class AttendancePopup {
             return;
         }
 
-        const listHTML = this.attendanceData.map((participant, index) => `
+        const listHTML = this.attendanceData.map((participant, index) => {
+            const participantId = `participant_${index}_${participant.name.replace(/\s+/g, '_')}`;
+            const isToggled = this.participantToggles[participantId] || false;
+
+            return `
       <div class="participant-item">
         <div class="participant-number">${index + 1}</div>
         <div class="participant-info">
           <div class="participant-name">${this.escapeHtml(participant.name)}</div>
           <div class="participant-time">Joined at ${participant.joinTime}</div>
         </div>
+        <div class="participant-toggle-container">
+          <button class="participant-toggle ${isToggled ? 'active' : ''}" 
+                  data-participant-id="${participantId}" 
+                  title="${isToggled ? 'Present' : 'Mark as Present'}">
+            <span class="toggle-indicator"></span>
+          </button>
+        </div>
       </div>
-    `).join('');
+    `;
+        }).join('');
 
         this.attendanceList.innerHTML = listHTML;
     }
@@ -120,6 +148,8 @@ class AttendancePopup {
             });
 
             this.attendanceData = [];
+            this.participantToggles = {}; // Clear toggle states
+            localStorage.removeItem('meetTracker-toggles'); // Clear saved toggles
             this.updateUI();
 
         } catch (error) {
@@ -133,7 +163,7 @@ class AttendancePopup {
         this.statusText.textContent = 'Error';
         this.attendanceList.innerHTML = `
       <div class="empty-state">
-        <p style="color: #ea4335;">${message}</p>
+        <p style="color: var(--error-color);">${message}</p>
       </div>
     `;
     }
@@ -142,6 +172,57 @@ class AttendancePopup {
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
+    }
+
+    toggleParticipant(participantId, toggleButton) {
+        // Toggle the state
+        this.participantToggles[participantId] = !this.participantToggles[participantId];
+        const isActive = this.participantToggles[participantId];
+
+        // Update button visual state
+        if (isActive) {
+            toggleButton.classList.add('active');
+            toggleButton.title = 'Present';
+        } else {
+            toggleButton.classList.remove('active');
+            toggleButton.title = 'Mark as Present';
+        }
+
+        // Save to localStorage for persistence
+        localStorage.setItem('meetTracker-toggles', JSON.stringify(this.participantToggles));
+    }
+
+    resetAllToggles() {
+        // Check if there are any active toggles
+        const hasActiveToggles = Object.values(this.participantToggles).some(state => state === true);
+
+        if (!hasActiveToggles) {
+            return; // No active toggles to reset
+        }
+
+        // Reset all toggles to false (off state)
+        for (const participantId in this.participantToggles) {
+            this.participantToggles[participantId] = false;
+        }
+
+        // Save to localStorage
+        localStorage.setItem('meetTracker-toggles', JSON.stringify(this.participantToggles));
+
+        // Update the UI by re-rendering the attendance list
+        this.updateAttendanceList();
+    }
+
+    loadParticipantToggles() {
+        // Load saved toggle states from localStorage
+        const savedToggles = localStorage.getItem('meetTracker-toggles');
+        if (savedToggles) {
+            try {
+                this.participantToggles = JSON.parse(savedToggles);
+            } catch (error) {
+                console.error('Error loading participant toggles:', error);
+                this.participantToggles = {};
+            }
+        }
     }
 }
 
