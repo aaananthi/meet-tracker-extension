@@ -4,15 +4,39 @@
     box-sizing: border-box;
 }
 
+:root {
+    /* Dark theme variables (default) */
+    --bg-primary: #1f1f1f;
+    --bg-secondary: #2d2d2d;
+    --bg-tertiary: #3c3c3c;
+    --text-primary: #e8eaed;
+    --text-secondary: #9aa0a6;
+    --text-accent: #8ab4f8;
+    --border-color: #3c4043;
+    --border-light: #5f6368;
+    --button-primary: #8ab4f8;
+    --button-primary-hover: #aecbfa;
+    --button-secondary: #3c4043;
+    --button-secondary-hover: #5f6368;
+    --scrollbar-track: #3c4043;
+    --scrollbar-thumb: #5f6368;
+    --scrollbar-thumb-hover: #80868b;
+    --hover-bg: #3c4043;
+    --success-color: #81c995;
+    --warning-color: #fdd663;
+    --error-color: #f28b82;
+}
+
 body {
     font-family: 'Google Sans', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     font-size: 14px;
     line-height: 1.4;
-    color: #202124;
-    background: #ffffff;
+    color: var(--text-primary);
+    background: var(--bg-primary);
     width: 400px;
     max-height: 600px;
     overflow-y: auto;
+    transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .container {
@@ -23,15 +47,15 @@ body {
 header {
     margin-bottom: 16px;
     text-align: center;
-    border-bottom: 1px solid #e8eaed;
+    border-bottom: 1px solid var(--border-color);
     padding-bottom: 12px;
 }
 
 h1 {
     font-size: 18px;
     font-weight: 500;
+    color: var(--text-accent);
     margin-bottom: 8px;
-    color: #1a73e8;
 }
 
 .status {
@@ -46,16 +70,16 @@ h1 {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #ea4335;
+    background: var(--error-color);
     animation: pulse 2s infinite;
 }
 
 .status-indicator.active {
-    background: #34a853;
+    background: var(--success-color);
 }
 
 .status-indicator.inactive {
-    background: #fbbc04;
+    background: var(--warning-color);
 }
 
 @keyframes pulse {
@@ -75,38 +99,53 @@ h1 {
 /* Controls */
 .controls {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     margin-bottom: 16px;
+    flex-wrap: wrap;
 }
 
 .btn {
     flex: 1;
-    padding: 8px 12px;
+    min-width: 100px;
+    padding: 8px 10px;
     border: none;
     border-radius: 4px;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 500;
     cursor: pointer;
     transition: background-color 0.2s;
+    white-space: nowrap;
 }
 
 .btn-primary {
-    background: #1a73e8;
-    color: white;
+    background: var(--button-primary);
+    color: var(--bg-primary);
 }
 
 .btn-primary:hover {
-    background: #1557b0;
+    background: var(--button-primary-hover);
 }
 
 .btn-secondary {
-    background: #f8f9fa;
-    color: #5f6368;
-    border: 1px solid #dadce0;
+    background: var(--button-secondary);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-light);
 }
 
 .btn-secondary:hover {
-    background: #f1f3f4;
+    background: var(--button-secondary-hover);
+}
+
+.btn-warning {
+    background: var(--warning-color);
+    color: var(--bg-primary);
+    border: 1px solid var(--warning-color);
+}
+
+.btn-warning:hover {
+    background: #e6c54a;
+    /* Slightly darker warning color for hover */
+    border-color: #e6c54a;
 }
 
 /* Attendance Section */
@@ -118,13 +157,13 @@ h2 {
     font-size: 14px;
     font-weight: 500;
     margin-bottom: 8px;
-    color: #5f6368;
+    color: var(--text-secondary);
 }
 
 .attendance-list {
-    border: 1px solid #e8eaed;
+    border: 1px solid var(--border-color);
     border-radius: 8px;
-    background: #f8f9fa;
+    background: var(--bg-secondary);
     max-height: 300px;
     overflow-y: auto;
 }
@@ -132,21 +171,21 @@ h2 {
 .loading {
     padding: 20px;
     text-align: center;
-    color: #5f6368;
+    color: var(--text-secondary);
     font-style: italic;
 }
 
 .empty-state {
     padding: 20px;
     text-align: center;
-    color: #5f6368;
+    color: var(--text-secondary);
 }
 
 .participant-item {
     display: flex;
     align-items: center;
     padding: 8px 12px;
-    border-bottom: 1px solid #e8eaed;
+    border-bottom: 1px solid var(--border-color);
     transition: background-color 0.2s;
 }
 
@@ -155,12 +194,12 @@ h2 {
 }
 
 .participant-item:hover {
-    background: #f1f3f4;
+    background: var(--hover-bg);
 }
 
 .participant-number {
     font-weight: 500;
-    color: #1a73e8;
+    color: var(--text-accent);
     min-width: 24px;
     margin-right: 8px;
 }
@@ -171,20 +210,70 @@ h2 {
 
 .participant-name {
     font-weight: 500;
-    color: #202124;
+    color: var(--text-primary);
     margin-bottom: 2px;
 }
 
 .participant-time {
     font-size: 11px;
-    color: #5f6368;
+    color: var(--text-secondary);
+}
+
+/* Participant Toggle Styles */
+.participant-toggle-container {
+    margin-left: auto;
+    padding-left: 8px;
+}
+
+.participant-toggle {
+    background: var(--border-light);
+    border: none;
+    border-radius: 12px;
+    width: 40px;
+    height: 20px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    padding: 2px;
+    outline: none;
+}
+
+.participant-toggle:hover {
+    background: var(--text-secondary);
+}
+
+.participant-toggle.active {
+    background: var(--success-color);
+}
+
+.participant-toggle.active:hover {
+    background: #6bb77b;
+    /* Slightly darker green for hover */
+}
+
+.toggle-indicator {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--bg-primary);
+    transition: all 0.3s ease;
+    position: absolute;
+    left: 2px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.participant-toggle.active .toggle-indicator {
+    left: 22px;
+    /* Move to the right when active */
 }
 
 /* Stats */
 .stats {
     margin-bottom: 16px;
     padding: 8px 12px;
-    background: #f8f9fa;
+    background: var(--bg-secondary);
     border-radius: 4px;
 }
 
@@ -196,23 +285,23 @@ h2 {
 
 .stat-label {
     font-size: 12px;
-    color: #5f6368;
+    color: var(--text-secondary);
 }
 
 .stat-value {
     font-weight: 500;
-    color: #1a73e8;
+    color: var(--text-accent);
 }
 
 /* Footer */
 footer {
-    border-top: 1px solid #e8eaed;
+    border-top: 1px solid var(--border-color);
     padding-top: 12px;
 }
 
 .instructions {
     font-size: 11px;
-    color: #5f6368;
+    color: var(--text-secondary);
 }
 
 .instructions p {
@@ -234,15 +323,15 @@ footer {
 }
 
 .attendance-list::-webkit-scrollbar-track {
-    background: #f1f1f1;
+    background: var(--scrollbar-track);
     border-radius: 3px;
 }
 
 .attendance-list::-webkit-scrollbar-thumb {
-    background: #dadce0;
+    background: var(--scrollbar-thumb);
     border-radius: 3px;
 }
 
 .attendance-list::-webkit-scrollbar-thumb:hover {
-    background: #bdc1c6;
+    background: var(--scrollbar-thumb-hover);
 }
